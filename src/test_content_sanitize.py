@@ -11,20 +11,24 @@ from content_sanitize import sanitize_weekly_body
 
 
 def main() -> int:
-    tail = (
-        "据CFTC持仓数据显示，净持仓减少。\n"
-        "期货日历 | 下周重要期货数据和事件一览】 1. 周一美国假期 2. 周三EIA"
+    body = (
+        "【本周关注】\n"
+        "期货日历 | 下周重要期货数据和事件一览】 1. 12月8日待定，中国公布11月贸易帐数据\n"
+        "12月9日01:00，EIA公布月度短期能源展望报告\n"
+        "12月10日3:00，美联储FOMC公布利率决议和经济预期摘要\n"
     )
-    body = "【机构最新持仓】\n10月数据正常。\n" + tail
     plain, html = sanitize_weekly_body(
         body,
-        "<p>【机构最新持仓】</p><p>10月数据正常。</p><p>期货日历 | 下周重要期货数据和事件一览】 1. 周一</p>",
+        "<p>期货日历 | 下周重要期货数据和事件一览】 1. 12月8日待定，中国公布11月贸易帐数据<br>"
+        "12月9日01:00，EIA公布月度短期能源展望报告</p>",
     )
-    assert "期货日历" not in plain, plain
-    assert "1. 周一" not in plain, plain
-    assert "10月数据正常" in plain
-    assert "期货日历" not in html, html
-    assert "10月数据正常" in html
+    assert "期货日历" not in plain
+    assert "12月8日待定，中国公布11月贸易帐数据" in plain
+    assert "12月9日01:00" in plain
+    assert "【本周关注】" in plain
+    assert "期货日历" not in html
+    assert "12月8日待定" in html
+    assert "12月9日01:00" in html
     print("OK")
     return 0
 

@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import os
 
 from config import load_settings
+from content_sanitize import sanitize_weekly_body
 from fetch_emails import fetch_latest_by_keywords
 from publish_cms import PRECIOUS_METAL, ArticleDraft, publish_many
 from report_titles import (
@@ -38,13 +39,14 @@ def main() -> int:
     for m in mails:
         title = format_report_title(m.keyword)
         summary = None
+        body_text, body_html = sanitize_weekly_body(m.body_text, m.body_html)
         if m.keyword == PRECIOUS_METAL:
-            summary = summary_from_market_review(m.body_text)
+            summary = summary_from_market_review(body_text)
         drafts.append(
             ArticleDraft(
                 title=title,
-                body=m.body_text,
-                body_html=m.body_html,
+                body=body_text,
+                body_html=body_html,
                 keyword=m.keyword,
                 summary=summary,
             )
